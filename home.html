@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>バーコード読み取りフォーム</title>
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  <style>
+    body { font-family: sans-serif; padding: 20px; }
+    #reader { width: 300px; margin-bottom: 20px; }
+    input, select, button { margin-top: 10px; width: 100%; padding: 10px; font-size: 16px; }
+  </style>
+</head>
+<body>
+
+<h2>バーコード読み取りフォーム</h2>
+
+<div id="reader"></div>
+
+<form id="book-form">
+  <label>ISBNコード</label>
+  <input type="text" id="isbn" name="isbn" readonly required>
+
+  <label>お名前</label>
+  <input type="text" name="name" required>
+
+  <label>貸出 or 返却</label>
+  <select name="status" required>
+    <option value="">選んでください</option>
+    <option value="貸出">貸出</option>
+    <option value="返却">返却</option>
+  </select>
+
+  <button type="submit">送信</button>
+</form>
+
+<script>
+  const html5QrCode = new Html5Qrcode("reader");
+
+  Html5Qrcode.getCameras().then(devices => {
+    if (devices.length) {
+      const cameraId = devices[0].id;
+      html5QrCode.start(
+        cameraId,
+        { fps: 10, qrbox: 250 },
+        (decodedText, decodedResult) => {
+          document.getElementById('isbn').value = decodedText;
+          html5QrCode.stop();
+        }
+      );
+    }
+  }).catch(err => {
+    console.error("カメラ取得エラー:", err);
+  });
+
+  document.getElementById("book-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    alert("送信されました！\n\n" + new FormData(this).get("name") + " さんの記録を受け取りました。");
+    this.reset();
+    location.reload(); // スキャン再開
+  });
+</script>
+
+</body>
+</html>
